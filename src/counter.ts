@@ -16,6 +16,14 @@ export function setupTodo(
     localStorage.setItem("todos", JSON.stringify(todos));
   };
 
+  const deleteTodo = (id: number): void => {
+    const idToRemove: number = id;
+
+    todos = todos.filter((todo) => todo.id !== idToRemove);
+
+    localStorage.setItem("todos", JSON.stringify(todos));
+  };
+
   const render = (): void => {
     list.innerHTML = "";
     todos.forEach((todo) => {
@@ -30,6 +38,16 @@ export function setupTodo(
         todo.completed = !todo.completed;
         render();
       });
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "Delete";
+
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteTodo(todo.id);
+        render();
+      });
+      li.appendChild(delBtn);
       list.appendChild(li);
     });
   };
