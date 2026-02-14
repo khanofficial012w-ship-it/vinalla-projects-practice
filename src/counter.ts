@@ -11,6 +11,7 @@ export function setupTodo(
   const gettodos = localStorage.getItem("todos");
 
   let todos: Todo[] = gettodos ? JSON.parse(gettodos) : [];
+  let editingId: number | null = null;
 
   const saveToStorage = (): void => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -22,6 +23,12 @@ export function setupTodo(
     todos = todos.filter((todo) => todo.id !== idToRemove);
 
     localStorage.setItem("todos", JSON.stringify(todos));
+  };
+
+  const editTodo = (id: number, text: string): void => {
+    editingId = id;
+    input.value = text;
+    input.focus();
   };
 
   const render = (): void => {
@@ -36,6 +43,7 @@ export function setupTodo(
 
       li.addEventListener("click", (): void => {
         todo.completed = !todo.completed;
+        saveToStorage();
         render();
       });
 
@@ -47,6 +55,15 @@ export function setupTodo(
         deleteTodo(todo.id);
         render();
       });
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Edit";
+
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        editTodo(todo.id, todo.text);
+      });
+      li.appendChild(editBtn);
       li.appendChild(delBtn);
       list.appendChild(li);
     });
@@ -55,16 +72,23 @@ export function setupTodo(
   const addTodo = () => {
     if (!input.value.trim()) return;
 
-    const newTodo: Todo = {
-      id: Date.now(),
-      text: input.value,
-      completed: false,
-    };
+    if (editingId !== null) {
+      const todo = todos.find((t) => t.id === editingId);
+      if (todo) {
+        todo.text = input.value;
+      }
+      editingId = null;
+    } else {
+      const newTodo: Todo = {
+        id: Date.now(),
+        text: input.value,
+        completed: false,
+      };
 
-    todos.push(newTodo);
+      todos.push(newTodo);
+    }
     saveToStorage();
     input.value = "";
-
     render();
   };
 
